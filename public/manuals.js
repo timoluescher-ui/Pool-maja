@@ -4,7 +4,7 @@
   function go(id,heat){
     if(heat){area('heat');heatSelect(heat,true);return}
     const target=document.getElementById(id);if(!target)return;
-    const container=target.closest('[id$="Area"]');if(container)area(container.id.slice(0,-4));
+    const container=target.closest('[id$="Area"]');if(container)area(container.id.slice(0,-4),id);
     if(target.tagName==='DETAILS')target.open=true;
     target.scrollIntoView({block:'start',behavior:motion()});
     const title=target.querySelector('summary,h2,h3');if(title){if(title.tagName!=='SUMMARY')title.tabIndex=-1;title.focus({preventScroll:true})}
