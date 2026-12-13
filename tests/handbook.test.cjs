@@ -23,10 +23,10 @@ const $=id=>document.getElementById(id);const visible=el=>{for(let node=el;node;
 const click=(el,label)=>{assert(el,'missing '+(label||'click target'));assert(!el.disabled,'disabled '+(label||el.textContent));el.click()};
 const button=(root,text)=>Array.from(root.querySelectorAll('button')).find(b=>b.textContent===text);
 const ids=new Map();for(const el of document.querySelectorAll('[id]')){assert(!ids.has(el.id),'duplicate ID '+el.id);ids.set(el.id,el)}
-const areas=Array.from(document.querySelectorAll('[id$="Area"]'));assert.equal(areas.length,11);assert.deepEqual(areas.filter(visible).map(x=>x.id),['homeArea']);
+const areas=Array.from(document.querySelectorAll('[id$="Area"]'));assert.equal(areas.length,10);assert.deepEqual(areas.filter(visible).map(x=>x.id),['homeArea']);
 assert(visible($('startAssistant')));assert(visible($('syncPanel')));
 for(const area of areas){assert(!area.parentElement.closest('[id$="Area"]'),'nested area '+area.id);assert(area.querySelector('section'),'empty area '+area.id)}
-for(const [buttonId,areaName]of[['homePool','pool'],['homeHeat','heat'],['homeInternet','internet'],['homeLight','light'],['homeSmart','smart'],['homeShutters','shutters'],['homeCamera','camera'],['homeUtilities','utilities'],['homeSafety','safety'],['homeHelp','help'],['homeTab','home'],['poolTab','pool'],['heatTab','heat']]){
+for(const [buttonId,areaName]of[['homePool','pool'],['homeHeat','heat'],['homeInternet','internet'],['homeLight','light'],['homeSmart','smart'],['homeCamera','camera'],['homeUtilities','utilities'],['homeSafety','safety'],['homeHelp','help'],['homeTab','home'],['poolTab','pool'],['heatTab','heat']]){
  click($(buttonId),buttonId);assert.deepEqual(areas.filter(visible).map(x=>x.id),[areaName+'Area'],buttonId+' visibility');assert(!document.querySelector('header h1').textContent.includes('undefined'));}
 for(const el of document.querySelectorAll('[data-open-area]')){click(el);assert(visible($(el.dataset.openArea+'Area')))}
 for(const el of document.querySelectorAll('[data-guide-jump]')){click(el);assert($(el.dataset.guideJump),'invalid guide target '+el.dataset.guideJump);assert(visible($(el.dataset.guideJump)))}
@@ -49,5 +49,7 @@ if(!node.urgent){click(button($('assistantBody'),'Ja, funktioniert wieder'));ass
 for(const src of scripts){const file=[path.join(repo,'public',src),path.join(repo,src)].find(f=>fs.existsSync(f));const text=fs.readFileSync(file,'utf8');for(const match of text.matchAll(/\$\('([^']+)'\)/g))assert($(match[1]),src+' missing static DOM reference '+match[1])}
 const heatNames=vm.runInContext('Object.keys(heatGuide)',sandbox);for(const element of document.querySelectorAll('[data-heat]'))assert(heatNames.includes(element.dataset.heat),'unknown heating action '+element.dataset.heat);
 assert.equal(calls.fetch.length,0);
-const result={status:'passed',parsedHTML:true,executedScripts:loaded,areaContainers:areas.length,navigationButtons:13,searches,assistant:{nodes:paths.size,manualReturns:allManualReturns,outcomeFlows:allOutcomes,urgentReset:true},localPhotosAndZoom:photos.length,stepReaders:stepped,uniqueIDs:ids.size,networkCalls:calls.fetch.length,limit:'Linkedom with form/dialog/browser API stubs; no visual layout or real browser network checks'};
+const result={status:'passed',parsedHTML:true,executedScripts:loaded,areaContainers:areas.length,navigationButtons:12,searches,assistant:{nodes:paths.size,manualReturns:allManualReturns,outcomeFlows:allOutcomes,urgentReset:true},localPhotosAndZoom:photos.length,stepReaders:stepped,uniqueIDs:ids.size,networkCalls:calls.fetch.length,limit:'Linkedom with form/dialog/browser API stubs; no visual layout or real browser network checks'};
 console.log(JSON.stringify(result,null,2));
+
+assert.ok(!/velux|shuttersArea|homeShutters|rol[l]l[aä]den/i.test(source), 'Removed VELUX must not appear in the HTML');
