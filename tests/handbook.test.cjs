@@ -53,3 +53,10 @@ const result={status:'passed',parsedHTML:true,executedScripts:loaded,areaContain
 console.log(JSON.stringify(result,null,2));
 
 assert.ok(!/velux|shuttersArea|homeShutters|rol[l]l[aä]den/i.test(source), 'Removed VELUX must not appear in the HTML');
+
+// Salt and pH display simulations are entirely local.
+for(const [attribute,display,explain,count] of [['data-salt','saltDisplay','saltExplain',10],['data-ph-guide','phGuideDisplay','phGuideExplain',9]]){
+ const controls=Array.from(document.querySelectorAll('['+attribute+']'));assert.equal(controls.length,count);for(const control of controls){click(control);assert($(display).textContent.length>0);assert($(explain).textContent.length>20);assert.equal(control.getAttribute('aria-pressed'),'true');assert.equal(controls.filter(el=>el.getAttribute('aria-pressed')==='true').length,1)}
+}
+for(const id of ['guidePH','guideSeason','saltCodes','phAlarm','springStart','winterActive'])assert($(id),'Missing pool guide '+id);
+assert.equal(document.querySelectorAll('a[href^="http"]').length,0,'External manuals must not be linked');
