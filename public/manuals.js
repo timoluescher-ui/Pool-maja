@@ -38,7 +38,7 @@
     if(['menu','temp','back'].includes(id))continue;
     items.push({id:'heat-'+id,name:'heat',heat:id,title:guide[0],search:normalize('Heizung Buderus RC35 '+guide[0]+' '+guide[1]+' '+guide[2].join(' '))});
   }
-  const preferred=['internetNoInternet','filterClean','zodiacCodes','heat-schedule','cameraNotifications','saltAlarm'];
+  const preferred=['internetNoInternet','filterClean','zodiacCodes','heat-schedule','homeControl','smartHomeUnavailable','cameraNotifications','saltAlarm'];
   const stop=new Set(['ich','mein','meine','meinen','der','die','das','den','dem','ein','eine','einen','es','ist','sind','kein','keine','keinen','nicht','mehr','geht','funktioniert','und','was','wie','bei','mit']);
   function draw(){
     const raw=normalize($('manualSearch').value);let words=raw.split(' ').filter(x=>x&&!stop.has(x));if(raw&&!words.length)words=[raw];
