@@ -26,7 +26,7 @@ const ids=new Map();for(const el of document.querySelectorAll('[id]')){assert(!i
 const areas=Array.from(document.querySelectorAll('[id$="Area"]'));assert.equal(areas.length,10);assert.deepEqual(areas.filter(visible).map(x=>x.id),['homeArea']);
 assert(visible($('startAssistant')));assert(visible($('syncPanel')));
 for(const area of areas){assert(!area.parentElement.closest('[id$="Area"]'),'nested area '+area.id);assert(area.querySelector('section'),'empty area '+area.id)}
-for(const [buttonId,areaName]of[['homePool','pool'],['homeHeat','heat'],['homeInternet','internet'],['homeLight','light'],['homeSmart','smart'],['homeCamera','camera'],['homeUtilities','utilities'],['homeSafety','safety'],['homeHelp','help'],['homeTab','home'],['poolTab','pool'],['heatTab','heat']]){
+for(const [buttonId,areaName]of[['homePool','pool'],['homeHeat','heat'],['homeInternet','internet'],['homeSmart','smart'],['homeUtilities','utilities'],['homeSafety','safety'],['homeHelp','help'],['backHome','home']]){
  click($(buttonId),buttonId);assert.deepEqual(areas.filter(visible).map(x=>x.id),[areaName+'Area'],buttonId+' visibility');assert(!document.querySelector('header h1').textContent.includes('undefined'));}
 for(const el of document.querySelectorAll('[data-open-area]')){click(el);assert(visible($(el.dataset.openArea+'Area')))}
 for(const el of document.querySelectorAll('[data-guide-jump]')){click(el);assert($(el.dataset.guideJump),'invalid guide target '+el.dataset.guideJump);assert(visible($(el.dataset.guideJump)))}
@@ -49,7 +49,7 @@ if(!node.urgent){click(button($('assistantBody'),'Ja, funktioniert wieder'));ass
 for(const src of scripts){const file=[path.join(repo,'public',src),path.join(repo,src)].find(f=>fs.existsSync(f));const text=fs.readFileSync(file,'utf8');for(const match of text.matchAll(/\$\('([^']+)'\)/g))assert($(match[1]),src+' missing static DOM reference '+match[1])}
 const heatNames=vm.runInContext('Object.keys(heatGuide)',sandbox);for(const element of document.querySelectorAll('[data-heat]'))assert(heatNames.includes(element.dataset.heat),'unknown heating action '+element.dataset.heat);
 assert.equal(calls.fetch.length,0);
-const result={status:'passed',parsedHTML:true,executedScripts:loaded,areaContainers:areas.length,navigationButtons:12,searches,assistant:{nodes:paths.size,manualReturns:allManualReturns,outcomeFlows:allOutcomes,urgentReset:true},localPhotosAndZoom:photos.length,stepReaders:stepped,uniqueIDs:ids.size,networkCalls:calls.fetch.length,limit:'Linkedom with form/dialog/browser API stubs; no visual layout or real browser network checks'};
+const result={status:'passed',parsedHTML:true,executedScripts:loaded,areaContainers:areas.length,navigationButtons:8,searches,assistant:{nodes:paths.size,manualReturns:allManualReturns,outcomeFlows:allOutcomes,urgentReset:true},localPhotosAndZoom:photos.length,stepReaders:stepped,uniqueIDs:ids.size,networkCalls:calls.fetch.length,limit:'Linkedom with form/dialog/browser API stubs; no visual layout or real browser network checks'};
 console.log(JSON.stringify(result,null,2));
 
 assert.ok(!/velux|shuttersArea|homeShutters|rol[l]l[aä]den/i.test(source), 'Removed VELUX must not appear in the HTML');
@@ -62,8 +62,9 @@ for(const id of ['guidePH','guideSeason','saltCodes','phAlarm','springStart','wi
 assert.equal(document.querySelectorAll('a[href^="http"]').length,0,'External manuals must not be linked');
 
 
+function areaTestHome(){if(!$('sectionNav').hidden)click($('backHome'));else assert(visible($('homeArea')));}
 // Daily overview regression checks: shared task keys, missing data, partial readings, planner and hotspots.
-click($('homeTab'));
+areaTestHome();
 assert($('todayTasks').querySelectorAll('input[type="checkbox"]').length>0,'Missing daily tasks');
 const countBefore=$('todayCount').textContent;
 const todayCheckbox=$('todayTasks').querySelector('input[type="checkbox"]');
@@ -94,5 +95,13 @@ assert.equal(calls.fetch.length,0,'New dashboard remains local');
 // Apple Home is the main entry point; all cross-area guide links must resolve.
 for(const id of ['guideAppleHome','homeControl','homeRooms','homeScenes','homeSiriControl','homeHub','homeAccess','lightAppleHome','homeCameraGuide','homeCameraLive','homeCameraNotifications'])assert($(id),'Missing Home guide '+id);
 click($('homeSmart'));assert(visible($('guideAppleHome')));
-assert.equal($('homeSmart').querySelector('strong').textContent,'Apple Home');
+assert.equal($('homeSmart').querySelector('strong').textContent,'Smart Home');
 for(const jump of $('guideAppleHome').querySelectorAll('[data-guide-jump]')){click(jump);assert(visible($(jump.dataset.guideJump)),'Apple Home guide navigation');}
+
+// Single start page, no legacy tabs; Smart Home contains the light and camera entry points.
+for(const id of ['homeTab','poolTab','heatTab','homeLight','homeCamera'])assert(!$(id),'Legacy top-level navigation remains: '+id);
+areaTestHome();assert($('sectionNav').hidden);
+assert.equal($('homeArea').querySelectorAll('.home-tile').length,7);
+click($('homeSmart'));assert(visible($('smartHub')));assert(!$('sectionNav').hidden);assert($('backSmart').hidden);
+for(const id of ['lightAppleHome','homeCameraGuide']){const jump=$('smartHub').querySelector('[data-guide-jump="'+id+'"]');click(jump);assert(visible($(id)));assert(!$('backSmart').hidden);click($('backSmart'));assert(visible($('smartHub')));assert($('backSmart').hidden);}
+click($('backHome'));assert(visible($('homeArea')));assert($('sectionNav').hidden);
