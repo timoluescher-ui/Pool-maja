@@ -76,4 +76,4 @@ Apple Home is the primary household smart-home interface; manufacturer apps are 
 
 ## Navigation
 
-One home screen with seven top-level tiles and a consistent back button. Smart Home is the shared entry point for Apple Home, lighting, cameras and HomePod/Siri. Lighting and camera help are internal subpages; existing guide, search and assistant routes remain compatible. The seasonal pool and utility selectors are retained.
+A persistent compact grid of eight tiles (Today plus the seven household areas) sits above one changing content panel. No separate back navigation. Smart Home uses a compact internal selector for Apple Home, lighting, cameras and HomePod/Siri; deep links, search and assistant routes retain the correct selected group. The seasonal pool and utility selectors are retained.
