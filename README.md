@@ -42,9 +42,13 @@ upgrade, P18 pump, Zodiac Z550iQ MD5, JD SEL Premium 60 with redox/pH regulation
 the installed replacement pump and the generation of the large HomePod must
 not be inferred from product illustrations.
 
-Manufacturer links appear next to the instructions. The Zodiac 2020 and 2025
+All operating instructions are provided in German within the app. No external handbook links. The Zodiac 2020 and 2025
 manuals describe different LED patterns; the original series is identified in
 the corresponding help text.
+
+## Daily overview
+
+The Today view reuses existing task keys and water measurements. Water assessment is a comparison with stored guidance, not a safety certification. Maintenance appointments are local and included in the existing backup; no appointment is invented and no messages are sent. Interactive product-image markers explain visible parts and open the internal guides.
 
 ## Updating the offline copy
 
