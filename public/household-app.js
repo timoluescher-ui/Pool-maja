@@ -140,16 +140,43 @@ function renderGuideStep(){let d=heatGuide[activeGuide],n=d[2].length;guideIndex
 function heatSelect(id,scroll=false){let d=heatGuide[id];if(!d)return;activeGuide=id;guideIndex=0;$('heatTitle').textContent=d[0];$('heatText').textContent=d[1];$('heatSteps').replaceChildren();for(const t of d[2]){let li=document.createElement('li');li.textContent=t;$('heatSteps').append(li)}$('heatPractice').hidden=!['dial','permanent'].includes(id);$('heatDisplayValue').textContent=['dial','permanent'].includes(id)?Number($('heatRange').value).toLocaleString('de-DE',{minimumFractionDigits:1})+' °C':'21,2 °C';document.querySelectorAll('[data-heat]').forEach(b=>b.classList.toggle('selected',b.dataset.heat===id&&!b.classList.contains('heat-hotspot')));renderGuideStep();if(scroll)$('heatTitle').scrollIntoView({block:'center',behavior:'smooth'})}
 $('guideBack').onclick=()=>{guideIndex--;renderGuideStep()};$('guideNext').onclick=()=>{guideIndex=guideIndex===heatGuide[activeGuide][2].length-1?0:guideIndex+1;renderGuideStep()};
 document.querySelectorAll('[data-heat]').forEach(b=>b.onclick=()=>heatSelect(b.dataset.heat,b.closest('.heat-actions')!==null));$('heatRange').oninput=()=>{let t=Number($('heatRange').value).toLocaleString('de-DE',{minimumFractionDigits:1})+' °C';$('heatTarget').textContent=t;$('heatDisplayValue').textContent=t};const areaNames={home:['Mein Zuhause','Dein Haushaltshelfer'],pool:['Mein Pool','Desjoyaux · 7 × 3,5 m'],heat:['Meine Heizung','Buderus · Bedienhilfe'],internet:['Internet & WLAN','FRITZ!Box 6660 Cable · Repeater 1200'],light:['Beleuchtung','Smart Home · Apple Home und Hue'],smart:['Smart Home','Apple Home · zentrale Steuerung'],camera:['Kameras','Smart Home · Apple Home und eufy'],utilities:['Verbrauch','Strom, Gas und Wasser'],safety:['Strom & Wasser','Hilfe bei Störungen'],help:['Hilfe','Was funktioniert nicht?']};
-function area(which){
+const mainTiles={home:'homeToday',pool:'homePool',heat:'homeHeat',internet:'homeInternet',smart:'homeSmart',utilities:'homeUtilities',safety:'homeSafety',help:'homeHelp'};
+const smartAreas=['smart','light','camera'];
+function area(which,target){
  if(!Object.prototype.hasOwnProperty.call(areaNames,which))return;
+ const smart=smartAreas.includes(which);
+ const targetElement=typeof target==='string'?$(target):null;
+ const pod=which==='smart'&&(target==='guideHomePod'||!!targetElement?.closest?.('#guideHomePod'));
+ const smartPart=which==='light'?'light':which==='camera'?'camera':pod?'pod':'home';
  for(const name of Object.keys(areaNames))$(name+'Area').hidden=name!==which;
- $('sectionNav').hidden=which==='home';$('backSmart').hidden=!['light','camera'].includes(which);
- document.querySelector('header h1').textContent=areaNames[which][0];document.querySelector('header small').textContent=areaNames[which][1];window.scrollTo(0,0);
+ $('smartHub').hidden=!smart;
+ $('guideAppleHome').hidden=which==='smart'&&pod;
+ $('guideHomePod').hidden=which!=='smart'||!pod;
+ $('currentSection').hidden=which==='home'||smart;
+ $('currentSection').textContent=areaNames[which][0];
+ const selected=smart?'smart':which;
+ for(const [name,id] of Object.entries(mainTiles)){
+  const tile=$(id),active=name===selected;
+  tile.setAttribute('aria-pressed',String(active));tile.classList.toggle('selected',active);
+  if(active)tile.setAttribute('data-selected','true');else tile.removeAttribute('data-selected');
+ }
+ for(const button of document.querySelectorAll('[data-smart-part]')){
+  button.setAttribute('aria-pressed',String(smart&&button.dataset.smartPart===smartPart));
+ }
+ window.scrollTo(0,0);
  if(which==='home'&&typeof window.refreshHouseholdDashboard==='function')window.refreshHouseholdDashboard();
 }
-$('backHome').onclick=()=>area('home');$('backSmart').onclick=()=>area('smart');
-for(const [id,k] of [['Pool','pool'],['Heat','heat'],['Internet','internet'],['Smart','smart'],['Utilities','utilities'],['Safety','safety'],['Help','help']])$('home'+id).onclick=()=>area(k);
+for(const [name,id] of Object.entries(mainTiles))$(id).onclick=()=>area(name);
+for(const button of document.querySelectorAll('[data-smart-part]'))button.onclick=()=>{
+ const part=button.dataset.smartPart;area(part==='light'||part==='camera'?part:'smart',part==='pod'?'guideHomePod':undefined);
+};
 document.querySelectorAll('[data-open-area]').forEach(x=>x.onclick=()=>area(x.dataset.openArea));
+// Keep anchor destinations below the persistent tile menu on small screens.
+if(typeof ResizeObserver==='function'){
+ const nav=$('primaryNavigation');
+ const adjust=()=>document.documentElement.style.setProperty('--tile-nav-height',Math.ceil(nav.getBoundingClientRect().height+12)+'px');
+ new ResizeObserver(adjust).observe(nav);adjust();
+}
 $('quickPump').onclick=()=>{area('pool');$('pumpPanel').scrollIntoView({block:'start'})};$('quickWater').onclick=()=>{area('pool');$('waterPanel').scrollIntoView({block:'start'})};$('quickSchedule').onclick=()=>{area('heat');heatSelect('schedule',true)};heatSelect('auto');
 
 $('showHeatingGuide').onclick=()=>heatSelect('schedule',true);
