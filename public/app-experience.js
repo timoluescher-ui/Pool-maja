@@ -47,8 +47,10 @@
         function offerUpdate(){
           if(!registration.waiting)return;
           const button=document.createElement('button');button.type='button';button.className='full-width';button.textContent='Neue App-Version laden';
-          button.onclick=()=>{registration.waiting?.postMessage({type:'ACTIVATE_UPDATE'});navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true})};
-          document.querySelector('.app-version').before(button);
+          button.onclick=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});registration.waiting?.postMessage({type:'ACTIVATE_UPDATE'});button.disabled=true;button.textContent='Aktualisiere …'};
+          button.className='app-update-button full-width';
+          const existing=document.getElementById('appUpdateButton');if(existing)return;
+          button.id='appUpdateButton';document.getElementById('primaryNavigation').before(button);
         }
         if(registration.waiting)offerUpdate();
         registration.addEventListener('updatefound',()=>registration.installing?.addEventListener('statechange',()=>{if(registration.waiting&&navigator.serviceWorker.controller)offerUpdate()}));
