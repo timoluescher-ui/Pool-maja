@@ -26,8 +26,8 @@ const ids=new Map();for(const el of document.querySelectorAll('[id]')){assert(!i
 const areas=Array.from(document.querySelectorAll('[id$="Area"]'));assert.equal(areas.length,10);assert.deepEqual(areas.filter(visible).map(x=>x.id),['homeArea']);
 assert(visible($('startAssistant')));assert(visible($('syncPanel')));
 for(const area of areas){assert(!area.parentElement.closest('[id$="Area"]'),'nested area '+area.id);assert(area.querySelector('section'),'empty area '+area.id)}
-for(const [buttonId,areaName]of[['homePool','pool'],['homeHeat','heat'],['homeInternet','internet'],['homeSmart','smart'],['homeUtilities','utilities'],['homeSafety','safety'],['homeHelp','help'],['backHome','home']]){
- click($(buttonId),buttonId);assert.deepEqual(areas.filter(visible).map(x=>x.id),[areaName+'Area'],buttonId+' visibility');assert(!document.querySelector('header h1').textContent.includes('undefined'));}
+for(const [buttonId,areaName]of[['homePool','pool'],['homeHeat','heat'],['homeInternet','internet'],['homeSmart','smart'],['homeUtilities','utilities'],['homeSafety','safety'],['homeHelp','help'],['homeToday','home']]){
+ click($(buttonId),buttonId);assert.deepEqual(areas.filter(visible).map(x=>x.id),[areaName+'Area'],buttonId+' visibility');assert.equal(document.querySelector('header h1').textContent,'Mein Zuhause');assert(visible($('primaryNavigation')));}
 for(const el of document.querySelectorAll('[data-open-area]')){click(el);assert(visible($(el.dataset.openArea+'Area')))}
 for(const el of document.querySelectorAll('[data-guide-jump]')){click(el);assert($(el.dataset.guideJump),'invalid guide target '+el.dataset.guideJump);assert(visible($(el.dataset.guideJump)))}
 const searches={};for(const [query,targetArea,needle]of[['kein WLAN','internet','WLAN'],['E05','pool','Fehlercode'],['Urlaub','heat','Urlaub'],['kein warmes Wasser','heat','Warmwasser']]){
@@ -62,7 +62,7 @@ for(const id of ['guidePH','guideSeason','saltCodes','phAlarm','springStart','wi
 assert.equal(document.querySelectorAll('a[href^="http"]').length,0,'External manuals must not be linked');
 
 
-function areaTestHome(){if(!$('sectionNav').hidden)click($('backHome'));else assert(visible($('homeArea')));}
+function areaTestHome(){click($('homeToday'));assert(visible($('homeArea')));}
 // Daily overview regression checks: shared task keys, missing data, partial readings, planner and hotspots.
 areaTestHome();
 assert($('todayTasks').querySelectorAll('input[type="checkbox"]').length>0,'Missing daily tasks');
@@ -98,10 +98,16 @@ click($('homeSmart'));assert(visible($('guideAppleHome')));
 assert.equal($('homeSmart').querySelector('strong').textContent,'Smart Home');
 for(const jump of $('guideAppleHome').querySelectorAll('[data-guide-jump]')){click(jump);assert(visible($(jump.dataset.guideJump)),'Apple Home guide navigation');}
 
-// Single start page, no legacy tabs; Smart Home contains the light and camera entry points.
-for(const id of ['homeTab','poolTab','heatTab','homeLight','homeCamera'])assert(!$(id),'Legacy top-level navigation remains: '+id);
-areaTestHome();assert($('sectionNav').hidden);
-assert.equal($('homeArea').querySelectorAll('.home-tile').length,7);
-click($('homeSmart'));assert(visible($('smartHub')));assert(!$('sectionNav').hidden);assert($('backSmart').hidden);
-for(const id of ['lightAppleHome','homeCameraGuide']){const jump=$('smartHub').querySelector('[data-guide-jump="'+id+'"]');click(jump);assert(visible($(id)));assert(!$('backSmart').hidden);click($('backSmart'));assert(visible($('smartHub')));assert($('backSmart').hidden);}
-click($('backHome'));assert(visible($('homeArea')));assert($('sectionNav').hidden);
+// The same eight tiles stay above every content panel; Smart Home subnavigation changes only its content.
+for(const id of ['homeTab','poolTab','heatTab','homeLight','homeCamera','sectionNav','backHome','backSmart'])assert(!$(id),'Legacy navigation remains: '+id);
+areaTestHome();assert.equal($('primaryNavigation').querySelectorAll('.home-tile').length,8);
+assert.equal($('primaryNavigation').querySelectorAll('[aria-pressed="true"]').length,1);
+assert.equal($('homeToday').getAttribute('aria-pressed'),'true');
+for(const area of areas)assert(!$('primaryNavigation').closest('[id$="Area"]'),'Tile menu must be outside changing content');
+click($('homeSmart'));assert(visible($('smartHub')));assert(visible($('guideAppleHome')));assert(!visible($('guideHomePod')));
+for(const [part,id] of [['light','lightAppleHome'],['camera','homeCameraGuide'],['pod','guideHomePod'],['home','guideAppleHome']]){
+ const control=$('smartHub').querySelector('[data-smart-part="'+part+'"]');click(control);
+ assert(visible($(id)),part+' content');assert(visible($('primaryNavigation')));assert(visible($('smartHub')));assert.equal($('homeSmart').getAttribute('aria-pressed'),'true');assert.equal(control.getAttribute('aria-pressed'),'true');
+}
+click($('homeHeat'));assert(visible($('heatArea')));assert(!visible($('smartHub')));assert(visible($('primaryNavigation')));
+click($('homeToday'));assert(visible($('todayPanel')));assert.equal($('homeToday').getAttribute('aria-pressed'),'true');
