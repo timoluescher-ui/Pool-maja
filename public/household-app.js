@@ -44,6 +44,10 @@ const summer=[['day','Täglich',[['water','Wasser prüfen, Blätter und Insekten
 const winter=[['week','Wöchentlich bei laufender Winteranlage',[['level','Wasserstand prüfen'],['filter','Filtersack kontrollieren, bei Bedarf reinigen (Pumpe aus)'],['clean','Blätter und Schmutz entfernen']]],['fortnight','Alle zwei Wochen',[['values','pH und Chlor messen'],['tablet','Chlorversorgung gemäß vereinbartem Winterplan prüfen; nicht auf Verdacht nachlegen']]]];
 const fields=['temp','price','hours','days','watts','poolState','frostRisk'];
 for(const id of fields)if(db.settings[id]!=null)$(id).value=db.settings[id];
+// Older saved hours remain available as a manual scenario; automatic calculation is the default.
+let hoursMode=db.settings.hoursMode==='manual'?'manual':'auto';
+let manualHours=String(db.settings.manualHours??db.settings.hours??'');
+if(hoursMode==='manual')$('hours').value=manualHours;
 if(!['active','fault','winterized','unknown'].includes($('poolState').value))$('poolState').value='unknown';
 if(!['yes','no','unknown'].includes($('frostRisk').value))$('frostRisk').value='unknown';
 function frost(){return $('frostRisk').value==='yes'}
@@ -92,24 +96,35 @@ function calculate(){
   else if(risk==='unknown')explanation='Prüfe die niedrigste Außentemperatur einschließlich der Nacht. Warmes Poolwasser schließt Frostgefahr an der Technik nicht aus.';
   else if(mode==='winter'||Number($('temp').value)<12)explanation='Rechnerischer Richtwert: Wassertemperatur geteilt durch zwei. Bei kaltem Wasser und im Winter gilt der mit dem Poolservice abgestimmte Betriebsplan; der Richtwert allein ist keine sichere Betriebsempfehlung.';
   else explanation='Faustregel: Wassertemperatur geteilt durch zwei. Wasserqualität, Nutzung und die Freigabe der Pooltechnik können mehr Laufzeit erfordern.';
-  $('recommend').textContent=explanation;$('apply').disabled=r===null;
-  const ids=['price','hours','days','watts'],valid=ids.every(id=>$(id).value!==''&&$(id).validity.valid&&Number.isFinite(Number($(id).value)));
-  const watts=Number($('watts').value),hours=Number($('hours').value),kwh=watts/1000*hours,cost=kwh*Number($('price').value)/100;
-  $('daily').textContent=valid?fmt.format(cost):'–';$('energy').textContent=valid?kwh.toLocaleString('de-DE',{maximumFractionDigits:3})+' kWh/Tag':'Eingaben prüfen';
-  $('total').textContent=valid?fmt.format(cost*Number($('days').value)):'–';$('period').textContent='Für '+$('days').value+' Tage';
-  $('costFormula').textContent=valid?watts.toLocaleString('de-DE')+' W ÷ 1.000 × '+hours.toLocaleString('de-DE')+' h = '+kwh.toLocaleString('de-DE',{maximumFractionDigits:3})+' kWh pro Tag. × '+(Number($('price').value)/100).toLocaleString('de-DE',{maximumFractionDigits:5})+' €/kWh = '+fmt.format(cost)+' pro Tag.':'Watt ÷ 1.000 × Stunden = kWh. kWh × Strompreis in Euro = Kosten.';
-  for(const id of fields)db.settings[id]=$(id).value;db.settings.mode=mode;save();
+  $('recommend').textContent=explanation;
+  const auto=hoursMode==='auto';
+  const hoursInput=$('hours');
+  hoursInput.readOnly=auto;hoursInput.placeholder=auto?'Keine Empfehlung':'z. B. 2,5';
+  if(auto)hoursInput.value=r===null?'':String(r);
+  for(const [id,selected] of [['apply',auto],['manualHoursButton',!auto]]){const b=$(id);b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));}
+  $('hoursContext').textContent=auto?(r===null?'Keine automatische Laufzeit verfügbar. Betriebszustand und Frostgefahr oben prüfen. Für ein reines Rechenbeispiel kannst du „Manuell“ wählen.':'Automatisch aus der Laufzeit oben übernommen. Temperatur oder Frostgefahr ändern sofort die Kosten.'):'Manuelle Laufzeit: Die Kosten basieren auf deiner Eingabe, nicht auf der Empfehlung.'+(r===null?' Nur ein Rechenbeispiel, keine Betriebsfreigabe.':r===24&&Number(hoursInput.value)!==24?' Achtung: Bei Frostgefahr gilt für die intakte aktive Anlage Dauerbetrieb; eine kürzere Eingabe ist nur ein Rechenbeispiel.':'');
+  const validNumber=(id,min,max)=>$(id).value!==''&&$(id).validity.valid&&Number.isFinite(Number($(id).value))&&Number($(id).value)>=min&&Number($(id).value)<=max;
+  const watts=Number($('watts').value),hours=Number(hoursInput.value),days=Number($('days').value),price=Number($('price').value);
+  const valid=validNumber('price',0,Infinity)&&validNumber('hours',0,24)&&validNumber('watts',1,5000);
+  const validDays=validNumber('days',1,366)&&Number.isInteger(days);
+  const kwh=watts/1000*hours,cost=kwh*price/100;
+  $('daily').textContent=valid?fmt.format(cost):'–';$('energy').textContent=valid?kwh.toLocaleString('de-DE',{maximumFractionDigits:3})+' kWh/Tag':auto&&r===null?'Keine Laufzeit verfügbar':'Eingaben prüfen';
+  $('total').textContent=valid&&validDays?fmt.format(cost*days):'–';$('period').textContent=validDays?'Für '+days+' Tage':'Anzahl Tage prüfen';
+  $('costFormula').textContent=valid?watts.toLocaleString('de-DE')+' W ÷ 1.000 × '+hours.toLocaleString('de-DE')+' h = '+kwh.toLocaleString('de-DE',{maximumFractionDigits:3})+' kWh pro Tag. × '+(price/100).toLocaleString('de-DE',{maximumFractionDigits:5})+' €/kWh = '+fmt.format(cost)+' pro Tag.':'Watt ÷ 1.000 × Stunden = kWh. kWh × Strompreis in Euro = Kosten.';
+  if(!auto)manualHours=hoursInput.value;
+  for(const id of fields)db.settings[id]=$(id).value;db.settings.mode=mode;db.settings.hoursMode=hoursMode;db.settings.manualHours=manualHours;save();
   if(typeof window.refreshHouseholdDashboard==='function')window.refreshHouseholdDashboard();
 }
-function render(applyRecommendation=false){
+function render(){
   for(const name of ['summer','winter']){$(name).classList.toggle('active',mode===name);$(name).setAttribute('aria-pressed',String(mode===name))}
   $('cover').textContent=mode==='summer'?'Glatte Seite nach oben, Luftpolster ins Wasser. Vor dem Baden vollständig aufrollen, danach wieder auflegen, besonders nachts. Aufgerollt vor Sonne schützen. Bei Stoßchlorung abnehmen und erst bei normalen Chlorwerten wieder auflegen.':'Vor Frost abnehmen, abspülen, trocknen und frostfrei lagern. Keine Winterabdeckung.';
-  if(applyRecommendation&&rec()!==null)$('hours').value=rec();
   tasks();calculate();
 }
 $('summer').onclick=()=>{mode='summer';render()};$('winter').onclick=()=>{mode='winter';render()};
 $('temp').oninput=()=>render();$('poolState').onchange=()=>render();$('frostRisk').onchange=()=>render();
-$('apply').onclick=()=>render(true);for(const id of ['price','hours','days','watts'])$(id).oninput=calculate;
+$('apply').onclick=()=>{hoursMode='auto';calculate()};
+$('manualHoursButton').onclick=()=>{if(hoursMode==='manual')return;hoursMode='manual';$('hours').value=manualHours!==''?manualHours:rec()===null?'':String(rec());calculate()};
+for(const id of ['price','hours','days','watts'])$(id).oninput=calculate;
 function readings(){const root=$('readings');root.replaceChildren();for(const x of db.readings.slice(0,5)){const p=document.createElement('p');p.textContent=x.date+' · '+x.values.join(' · ');root.append(p)}if(typeof window.refreshHouseholdDashboard==='function')window.refreshHouseholdDashboard();}
 $('saveReading').onclick=()=>{
   const values=[];
