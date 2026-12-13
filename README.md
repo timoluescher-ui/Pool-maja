@@ -33,7 +33,6 @@ device photo with embedded image metadata removed.
   differ from the original unit.
 - Nothing in this application sends mail, sends an invitation, controls a
   physical device or changes a device configuration.
-- VELUX instructions are intentionally unchanged.
 
 ## Equipment evidence
 
