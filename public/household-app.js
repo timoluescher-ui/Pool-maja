@@ -50,15 +50,15 @@ function frost(){return $('frostRisk').value==='yes'}
 function rec(){
   if($('poolState').value!=='active'||Number($('temp').value)<=0)return null;
   if($('frostRisk').value==='yes')return 24;
-  if($('frostRisk').value!=='no'||mode==='winter'||Number($('temp').value)<12)return null;
+  if($('frostRisk').value!=='no')return null;
   return Number($('temp').value)/2;
 }
 function tasks(){
   let groups=mode==='summer'?summer:winter;
   const state=$('poolState').value;
   if(state==='winterized')groups=[['week','Stillgelegte Winteranlage',[['level','Wasserstand und Abdeckung von außen kontrollieren'],['clean','Blätter und Schmutz entfernen, soweit sicher erreichbar']]]];
-  else if(Number($('temp').value)<=0)groups=[['day','Mögliche Eisbildung zuerst klären',[['frost','Bei 0 °C Wassertemperatur Eisbildung und den Anlagenzustand durch Papa oder den Poolservice prüfen lassen. Eine eingefrorene Anlage nicht starten.']]]];
-  else if(state==='fault'||state==='unknown')groups=[['day','Zuerst klären',[['frost','Pumpenbetrieb und Frostschutz mit Papa oder dem Poolservice klären']]],...groups];
+  else if(Number($('temp').value)<=0)groups=[['day','Mögliche Eisbildung zuerst klären',[['frost','Bei 0 °C Wassertemperatur Eisbildung und den Anlagenzustand durch den Poolservice prüfen lassen. Eine eingefrorene Anlage nicht starten.']]]];
+  else if(state==='fault'||state==='unknown')groups=[['day','Zuerst klären',[['frost','Pumpenbetrieb und Frostschutz mit dem Poolservice klären']]],...groups];
   else if(frost())groups=[['day','Täglich bei Frost',[['frost','Kontrollieren, dass die aktive Filteranlage durchgehend läuft und Wasser aus der Düse kommt']]],...groups];
   const root=$('tasks');root.replaceChildren();let all=0,done=0;
   for(const [freq,title,items] of groups){
@@ -85,8 +85,8 @@ function calculate(){
   else if(Number($('temp').value)<=0)explanation='Bei 0 °C Wassertemperatur zuerst auf Eis und eine mögliche Störung prüfen lassen. Eine eingefrorene Anlage nicht starten.';
   else if(r===24)explanation='Für eine funktionierende, aktiv überwinternde Anlage: bei Frostgefahr durchgehend filtern. Der Pumpenbetrieb allein ersetzt nicht den Frostschutz der übrigen Technik.';
   else if(risk==='unknown')explanation='Prüfe die niedrigste Außentemperatur einschließlich der Nacht. Warmes Poolwasser schließt Frostgefahr an der Technik nicht aus.';
-  else if(mode==='winter'||Number($('temp').value)<12)explanation='Bei frostfreier Winteranlage gilt der abgestimmte Winterplan. Aus kaltem Wasser allein lässt sich keine verlässliche Laufzeit ableiten. Die gewünschte Laufzeit für die Kosten unten selbst eintragen.';
-  else explanation='Sommer-Faustregel: Wassertemperatur geteilt durch zwei. Wasserqualität, Nutzung und die Freigabe der Pooltechnik können mehr Laufzeit erfordern.';
+  else if(mode==='winter'||Number($('temp').value)<12)explanation='Rechnerischer Richtwert: Wassertemperatur geteilt durch zwei. Bei kaltem Wasser und im Winter gilt der mit dem Poolservice abgestimmte Betriebsplan; der Richtwert allein ist keine sichere Betriebsempfehlung.';
+  else explanation='Faustregel: Wassertemperatur geteilt durch zwei. Wasserqualität, Nutzung und die Freigabe der Pooltechnik können mehr Laufzeit erfordern.';
   $('recommend').textContent=explanation;$('apply').disabled=r===null;
   const ids=['price','hours','days','watts'],valid=ids.every(id=>$(id).value!==''&&$(id).validity.valid&&Number.isFinite(Number($(id).value)));
   const watts=Number($('watts').value),hours=Number($('hours').value),kwh=watts/1000*hours,cost=kwh*Number($('price').value)/100;
