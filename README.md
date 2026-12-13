@@ -28,8 +28,8 @@ device photo with embedded image metadata removed.
 - Household synchronization is opt-in. Authorization remains enforced by the
   server. The published frontend key is a Supabase publishable key.
 - Frost risk, water temperature and the operating state of the pool are separate
-  inputs. Saved pump hours change only through direct editing or explicit use
-  of a recommendation. Pump power is editable because the replacement pump may
+  inputs. The cost calculator uses the current pump-runtime recommendation automatically
+  by default. Manual mode is explicit and preserves a separate local scenario. Pump power is editable because the replacement pump may
   differ from the original unit.
 - Nothing in this application sends mail, sends an invitation, controls a
   physical device or changes a device configuration.
