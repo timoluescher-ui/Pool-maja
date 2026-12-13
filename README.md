@@ -69,3 +69,7 @@ all handbook navigation and troubleshooting paths, local photo viewers,
 step-by-step readers, the public-only offline cache, and isolated two-client
 synchronization with races, offline changes, opt-out and logout. DOM tests use
 Linkedom and do not claim physical iPhone or Safari rendering coverage.
+
+## Smart home
+
+Apple Home is the primary household smart-home interface; manufacturer apps are used for diagnostics, maintenance and device-specific functions. No direct controls, live status or permissions are provided by this handbook. Cameras are described in Apple Home only when actually connected and compatible.
