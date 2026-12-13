@@ -21,7 +21,7 @@ lightApps:q('Funktioniert das Licht in der Hue-App?','Vergleiche Hue und Apple H
 hueBridge:q('Was zeigt die weiße Hue Bridge?','Prüfe die drei kleinen blauen Statusleuchten.',[t('Stromlicht fehlt','huePower'),t('Mittlere Leuchte fehlt','hueLan'),t('Rechte Leuchte fehlt','hueInternet'),t('Alle leuchten / unklar','hueRestart')]),
 huePower:a('Netzteil kontrollieren','Die Bridge benötigt eine Stromversorgung.',['Prüfe den Netzstecker und den Anschluss der Bridge von außen.','Wenn keine Anzeige und keine Reaktion vorhanden ist, Netzteil oder Bridge prüfen lassen.'],'light'),
 hueLan:a('LAN-Verbindung kontrollieren','Die mittlere LED zeigt die Netzwerkverbindung an.',['Prüfe das Netzwerkkabel an Bridge und FRITZ!Box.','Teste, ob das Heimnetz funktioniert.','Hue-App erneut öffnen. Keine Bridge löschen.'],'light'),
-hueInternet:a('Internetverbindung kontrollieren','Die rechte LED zeigt die Internetverbindung an.',['Teste Internet im heimischen WLAN.','Prüfe die Hue-App und mögliche Updates.','Bei anhaltendem Problem Herstellerhilfe nutzen.'],'light'),
+hueInternet:a('Internetverbindung kontrollieren','Die rechte LED zeigt die Internetverbindung an.',['Teste Internet im heimischen WLAN.','Prüfe die Hue-App und mögliche Updates.','Bei anhaltendem Problem die Gerätehilfe hier in der App nutzen.'],'light'),
 hueRestart:a('Bridge neu starten','Nur neu starten, nicht zurücksetzen.',['Wenn kein Update läuft, Netzteil kurz trennen.','Wieder anschließen und warten, bis die Statusleuchten stabil sind.','Hue-App testen. Keine Reset-Taste drücken.'],'light'),
 smart:q('Was genau passiert?','Unterscheide Siri, einzelne Geräte und die Steuerzentrale.',[t('Siri versteht mich nicht','smartSiri'),t('Apple Home: Keine Antwort','smartHome'),t('HomePod reagiert nicht','smartPod')]),
 smartSiri:q('Reagiert die Geräte-Kachel in Apple Home?','Öffne die Home-App und tippe die betroffene Lampe an.',[t('Ja','smartName'),t('Nein','smartHome')]),
@@ -59,7 +59,7 @@ camLed:q('Welche LED zeigt die HomeBase 2?','Schau auf die Basisstation, nicht a
 camOne:a('Einzelnes Gerät prüfen','Die HomeBase ist laut LED eingerichtet.',['Betroffene Kamera in eufy öffnen.','Akkustand prüfen, sofern das Modell einen Akku hat.','Livebild testen. Keine Geräte löschen oder neu koppeln.'],'camera','',false,'https://service.eufy.com/article-description/Learn-About-the-LED-Indicator-Light-Status-on-eufyCam-2-2C-2-Pro-2C-Pro'),
 camNet:a('HomeBase-Netzwerk prüfen','Dauerhaft rot bedeutet fehlgeschlagene Netzwerkverbindung.',['Internet im Heim-WLAN testen.','Netzwerkkabel und Stromversorgung der Basis prüfen.','Wenn kein Update läuft, Basis einmal neu starten.','Bei anhaltend rotem Licht eufy-Support kontaktieren.'],'camera','',false,'https://service.eufy.com/article-description/Learn-About-the-LED-Indicator-Light-Status-on-eufyCam-2-2C-2-Pro-2C-Pro'),
 camUpdate:a('Firmware-Update läuft','Abwechselnd rot und blau signalisiert ein Update.',['HomeBase am Strom lassen.','Update abwarten und die App erneut öffnen.'],'camera'),
-camUnknown:a('Status prüfen','Bei blinkendem Rot oder Blau kann sich die Basis in einem Einrichtungszustand befinden.',['Prüfe in eufy, ob die Basis erreichbar ist.','Keine Sicherheitsmodi ändern, keine neue Kopplung oder Werksreset.','Herstellerhilfe nutzen.'],'camera'),
+camUnknown:a('Status prüfen','Bei blinkendem Rot oder Blau kann sich die Basis in einem Einrichtungszustand befinden.',['Prüfe in eufy, ob die Basis erreichbar ist.','Keine Sicherheitsmodi ändern, keine neue Kopplung oder Werksreset.','die Gerätehilfe hier in der App nutzen.'],'camera'),
 camNotify:a('Mitteilungen kontrollieren','iPhone und eufy-App haben getrennte Benachrichtigungseinstellungen.',['iPhone: Einstellungen → Apps → eufy → Mitteilungen. Erlaubnis, Banner und Sperrbildschirm prüfen.','In eufy die betroffene Kamera oder Klingel öffnen und Benachrichtigungen kontrollieren.','Prüfe, ob ein Fokus die Meldung stummschaltet.','Mit einer freiwilligen Testklingel prüfen. Sicherheitsmodi nicht unüberlegt ändern.'],'camera'),
 safety:q('Welche Situation liegt vor?','Bei einer akuten Gefahr gilt immer: Sicherheit zuerst.',[t('Gasgeruch','gas'),t('Wasser tritt aus','leak'),t('Stromausfall','power'),t('Rauch / Funken / Brandgeruch','fire')]),
 gas:a('Gebäude verlassen','Bei Gasgeruch keine elektrischen Schalter betätigen.',['Keine Flammen und nicht im Gebäude telefonieren.','Wenn gefahrlos möglich Fenster öffnen. Andere Personen durch Klopfen warnen.','Von draußen Gasnotdienst bzw. bei akuter Gefahr 112 anrufen.'],'safety','',true),
@@ -118,7 +118,7 @@ if(node.options){const options=el('div','assistant-options');for(const opt of no
 else{
 const list=el('ol','assistant-steps');for(const item of node.steps)list.append(el('li','',item));root.append(list);
 if(node.areaName)root.append(button('Passende Anleitung öffnen ›',()=>openGuide(node),'active full-width'));
-if(node.source){const source=el('a','manual-source','Herstellerhilfe öffnen ↗');source.href=node.source;source.target='_blank';source.rel='noopener noreferrer';root.append(source)}
+
 if(!node.urgent){
 const follow=el('div','assistant-followup');
 if(result==='unresolved'){
