@@ -90,3 +90,9 @@ const points=Array.from(document.querySelectorAll('.hotspot-point'));
 assert.equal(points.length,27);
 for(const point of points){point.closest('details').open=true;click(point);assert.equal(point.getAttribute('aria-pressed'),'true');assert(point.closest('details').querySelector('.hotspot-info p').textContent.length>10)}
 assert.equal(calls.fetch.length,0,'New dashboard remains local');
+
+// Apple Home is the main entry point; all cross-area guide links must resolve.
+for(const id of ['guideAppleHome','homeControl','homeRooms','homeScenes','homeSiriControl','homeHub','homeAccess','lightAppleHome','homeCameraGuide','homeCameraLive','homeCameraNotifications'])assert($(id),'Missing Home guide '+id);
+click($('homeSmart'));assert(visible($('guideAppleHome')));
+assert.equal($('homeSmart').querySelector('strong').textContent,'Apple Home');
+for(const jump of $('guideAppleHome').querySelectorAll('[data-guide-jump]')){click(jump);assert(visible($(jump.dataset.guideJump)),'Apple Home guide navigation');}
