@@ -131,7 +131,8 @@ function refresh(){
  byId('todayWaterNote').textContent=records.length?'Letzter gespeicherter Wert je Messgröße. Datum und Abweichungen beachten; keine Live-Messung.':'Sobald du Wasserwerte erfasst, erscheinen sie hier.';
  const raw=byId('hours').value,hours=Number(raw);byId('todayHours').textContent=raw!==''&&Number.isFinite(hours)&&hours>=0&&hours<=24?num(hours)+' h/Tag':'–';
  byId('todayCost').textContent=byId('daily').textContent||'–';
- byId('todayPumpNote').textContent='Eingetragene Werte, kein gemessener Betrieb. '+(byId('recommendedHours').textContent==='Bitte prüfen'?'Betriebszustand und Frostgefahr prüfen.':'Empfehlung im Pumpenrechner beachten.');
+ byId('todayHoursLabel').textContent=db.settings.hoursMode==='manual'?'Manuelle Laufzeit':'Automatische Laufzeit';
+ byId('todayPumpNote').textContent=(db.settings.hoursMode==='manual'?'Manuelles Rechenbeispiel. ':'Automatisch aus der Empfehlung berechnet. ')+(byId('recommendedHours').textContent==='Bitte prüfen'?'Betriebszustand und Frostgefahr prüfen.':'Kein gemessener Betrieb.');
  chart(records);drawMaintenance();
 }
 for(const button of document.querySelectorAll('[data-water-series]'))button.onclick=()=>{series=button.getAttribute('data-water-series');for(const b of document.querySelectorAll('[data-water-series]')){b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button))}chart(readingsData())};
