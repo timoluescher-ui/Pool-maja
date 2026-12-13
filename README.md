@@ -73,3 +73,7 @@ Linkedom and do not claim physical iPhone or Safari rendering coverage.
 ## Smart home
 
 Apple Home is the primary household smart-home interface; manufacturer apps are used for diagnostics, maintenance and device-specific functions. No direct controls, live status or permissions are provided by this handbook. Cameras are described in Apple Home only when actually connected and compatible.
+
+## Navigation
+
+One home screen with seven top-level tiles and a consistent back button. Smart Home is the shared entry point for Apple Home, lighting, cameras and HomePod/Siri. Lighting and camera help are internal subpages; existing guide, search and assistant routes remain compatible. The seasonal pool and utility selectors are retained.
