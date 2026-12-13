@@ -106,7 +106,7 @@ function remember(){try{sessionStorage.setItem('householdAssistantV2',JSON.strin
 function goTo(id){if(!trees[id])return;stack.push(id);result='';draw(true)}
 function returnToHelp(){if(returnCard)returnCard.remove();area('help');draw(true);$('assistantPanel').scrollIntoView({block:'start',behavior:motion()})}
 function openGuide(node){
-area(node.areaName);
+area(node.areaName,node.target);
 const container=$(node.areaName+'Area');
 if(returnCard)returnCard.remove();
 returnCard=el('div','assistant-return');returnCard.append(button('‹ Zur Fehlersuche zurück',returnToHelp,'full-width'));container.prepend(returnCard);
