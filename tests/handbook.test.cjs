@@ -60,3 +60,33 @@ for(const [attribute,display,explain,count] of [['data-salt','saltDisplay','salt
 }
 for(const id of ['guidePH','guideSeason','saltCodes','phAlarm','springStart','winterActive'])assert($(id),'Missing pool guide '+id);
 assert.equal(document.querySelectorAll('a[href^="http"]').length,0,'External manuals must not be linked');
+
+
+// Daily overview regression checks: shared task keys, missing data, partial readings, planner and hotspots.
+click($('homeTab'));
+assert($('todayTasks').querySelectorAll('input[type="checkbox"]').length>0,'Missing daily tasks');
+const countBefore=$('todayCount').textContent;
+const todayCheckbox=$('todayTasks').querySelector('input[type="checkbox"]');
+todayCheckbox.checked=true;todayCheckbox.onchange();
+assert.notEqual($('todayCount').textContent,countBefore,'Today task count must update');
+assert(vm.runInContext('Object.values(db.checks).some(v=>v===true)',sandbox),'Today task must update existing shared checks');
+vm.runInContext("db.readings=[];window.refreshHouseholdDashboard()",sandbox);
+assert.equal($('todayWater').querySelectorAll('.water-tile.empty').length,3,'No invented measurements');
+vm.runInContext("db.readings=[{date:'13.12.2026, 12:00:00',values:['pH 7,3','Chlor 0,7 mg/l']},{date:'12.12.2026, 10:30:00',values:['pH 7,1','Salz 4 g/l']}];window.refreshHouseholdDashboard()",sandbox);
+assert.equal($('todayWater').querySelectorAll('.water-tile.ok').length,2);
+assert.equal($('todayWater').querySelectorAll('.water-tile.out').length,1);
+assert($('waterChart').querySelector('svg'),'A trend must appear with two dated pH readings');
+click($('todayMaintenanceOpen'));
+assert(visible($('poolArea')));
+$('maintenanceType').value='filter';$('maintenanceDate').value='2026-12-13';$('maintenanceRepeat').value='7';$('maintenanceNote').value='Test';
+click($('maintenanceSave'));
+assert.equal(vm.runInContext('db.maintenance.entries.length',sandbox),1);
+const plannerCard=$('maintenanceList').querySelector('.maintenance-entry');
+click(button(plannerCard,'Erledigt'));
+assert.equal(vm.runInContext('db.maintenance.history.length',sandbox),1);
+assert.equal(vm.runInContext('db.maintenance.entries.length',sandbox),1,'Recurring appointment must remain');
+assert.equal(vm.runInContext('db.maintenance.entries[0].date',sandbox),vm.runInContext("key(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()+7))",sandbox));
+const points=Array.from(document.querySelectorAll('.hotspot-point'));
+assert.equal(points.length,27);
+for(const point of points){point.closest('details').open=true;click(point);assert.equal(point.getAttribute('aria-pressed'),'true');assert(point.closest('details').querySelector('.hotspot-info p').textContent.length>10)}
+assert.equal(calls.fetch.length,0,'New dashboard remains local');
