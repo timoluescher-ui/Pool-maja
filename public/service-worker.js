@@ -1,5 +1,5 @@
 /* Cache only the public handbook. Household records and sign-in stay network-only. */
-const CACHE='zuhause-static-20261213-10';
+const CACHE='zuhause-static-20261213-11';
 const STATIC_FILES=[
   './','household-app.js','household-sync.js','household-assistant.js',
   'manuals.js','app-experience.js','household-dashboard.js','refinements.css','manifest.webmanifest',
