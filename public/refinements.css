@@ -58,5 +58,23 @@ input:focus-visible,select:focus-visible{outline:2px solid #176d86;outline-offse
 
 .pump-cost-mode{margin:8px 0 10px}.pump-cost-mode button{font-weight:600;min-height:44px}.cost-inputs input[readonly]{background:#edf5f7;color:#176d86;font-weight:650;cursor:default}#hoursContext{margin:0 0 12px;line-height:1.55}.cost-inputs input[readonly]:focus{outline:none}
 
-/* One consistent back navigation and a unified Smart Home entry point. */
-.section-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:sticky;top:0;z-index:10;margin:8px 0 16px;padding:8px 0;background:#f3f6f7f2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.section-nav button{min-height:44px;background:white;border:1px solid #d5e5e9;color:#176d86;font-size:14px;font-weight:650;padding:9px 13px}.section-nav button span{font-size:21px;line-height:1;margin-right:5px}.smart-hub{padding:20px}.smart-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.smart-hub-tile{background:#f6fafb;border:1px solid #dbe8ed;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;min-width:0}.smart-hub-tile img,.smart-hub-symbol{height:64px;width:100%;object-fit:contain;display:grid;place-items:center;mix-blend-mode:multiply}.smart-hub-symbol{font-size:56px;color:#176d86;line-height:1}.smart-hub-tile strong{font-size:16px;overflow-wrap:anywhere}.smart-hub-tile small{font-size:12px;line-height:1.4;color:#52717e}.smart-hub-link{font-size:12px;color:#176d86;font-weight:650;margin-top:auto;padding-top:5px}.smart-hub-tile[aria-pressed=true]{border-color:#176d86}@media(max-width:370px){.smart-hub{padding:14px}.smart-hub-tile{padding:9px}.section-nav button{padding:8px 10px;font-size:13px}}@media print{.section-nav{display:none!important}}
+
+/* Primary tiles remain in the same position while the content below changes. */
+html{scroll-behavior:auto;scroll-padding-top:var(--tile-nav-height,180px)}
+main{padding-top:12px}header{padding:4px 2px 6px}header h1{font-size:clamp(27px,6.8vw,35px);letter-spacing:-.7px}
+.primary-navigation.home-grid{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px;padding:8px 0;background:#f3f6f7f5;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.primary-navigation .home-tile{min-width:0;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 3px;text-align:center;border:1px solid #dde7eb;background:#fff;color:#2a5263;border-radius:12px;box-shadow:0 1px 5px #17344006;overflow:hidden}
+.primary-navigation .home-tile svg{width:24px;height:24px;flex-shrink:0;color:#176d86}
+.primary-navigation .home-tile strong{font-size:12px;font-weight:650;line-height:1.15;letter-spacing:-.15px;overflow-wrap:normal;hyphens:none}
+.primary-navigation .home-tile[aria-pressed=true]{background:#e2f1f5;border-color:#80b8c8;color:#104e61;box-shadow:inset 0 0 0 1px #80b8c8}
+.primary-navigation .home-tile[aria-pressed=true] svg{color:#104e61;stroke-width:2}
+.primary-navigation .home-tile:active{transform:scale(.97)}
+#contentPanel{min-width:0;outline:none}.current-section{font-size:23px;margin:12px 2px 8px;line-height:1.25;letter-spacing:-.45px}
+#homeArea>section:first-child,#smartArea>section:first-child,#lightArea>section:first-child,#cameraArea>section:first-child{margin-top:0}
+.compact-smart-hub{padding:13px 15px;margin:0 0 12px}.compact-smart-hub h2{margin:0;font-size:19px}.compact-smart-hub p{margin:3px 0 11px}
+.smart-subnavigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.smart-subnavigation button{background:#edf4f6;border:1px solid transparent;color:#305463;font-size:13px;min-height:44px;font-weight:600;padding:8px 6px;line-height:1.25}.smart-subnavigation button[aria-pressed=true]{background:#176d86;color:#fff;border-color:#176d86}
+.device-guide,.heat-explain,#pumpPanel,#waterPanel,#maintenancePanel,#assistantPanel{scroll-margin-top:10px}
+.app-update-button{margin:0 0 8px;background:#dcebf0;color:#176d86;font-weight:650}
+@media(min-width:660px){.primary-navigation.home-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.primary-navigation .home-tile{min-height:77px}.smart-subnavigation{grid-template-columns:repeat(4,minmax(0,1fr))}html{scroll-padding-top:var(--tile-nav-height,102px)}}
+@media(max-width:350px){.primary-navigation.home-grid{gap:5px}.primary-navigation .home-tile{min-height:68px;padding:8px 2px}.primary-navigation .home-tile strong{font-size:11px}}
+@media print{.primary-navigation,.smart-subnavigation,.app-update-button{display:none!important}}
