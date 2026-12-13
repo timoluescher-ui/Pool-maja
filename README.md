@@ -1,0 +1,68 @@
+# Mein Zuhause
+
+Mobile household handbook for the existing home and pool equipment.
+
+## Deploy
+
+Render serves `public/`. The configured build command is:
+
+```sh
+mkdir -p public && cp index.html public/index.html
+```
+
+The HTML source stays at the repository root. Every script, image, stylesheet,
+manifest and icon required by the page lives in `public/` and is committed.
+`public/index.html` is generated and must not be committed.
+
+Never add private invoices, contact details, account passwords, authentication
+tokens or test credentials to this repository. Product image provenance is in
+`public/assets/products/assets-manifest.json`. The RC35 photo is a user-provided
+device photo with embedded image metadata removed.
+
+## Behaviour
+
+- Device instructions and troubleshooting work without signing in.
+- Product photos are served locally. No third-party image hotlinks are required.
+- The optional service worker caches only the public static application files.
+  Authentication endpoints and household data are never added to its cache.
+- Household synchronization is opt-in. Authorization remains enforced by the
+  server. The published frontend key is a Supabase publishable key.
+- Frost risk, water temperature and the operating state of the pool are separate
+  inputs. Saved pump hours change only through direct editing or explicit use
+  of a recommendation. Pump power is editable because the replacement pump may
+  differ from the original unit.
+- Nothing in this application sends mail, sends an invitation, controls a
+  physical device or changes a device configuration.
+- VELUX instructions are intentionally unchanged.
+
+## Equipment evidence
+
+The private 2022 final invoice identifies a 7 × 3.5 m Desjoyaux pool, the PF.I 181
+upgrade, P18 pump, Zodiac Z550iQ MD5, JD SEL Premium 60 with redox/pH regulation,
+6/15 µm filter bags, two colour LEDs and the bubble cover. Actual water volume,
+the installed replacement pump and the generation of the large HomePod must
+not be inferred from product illustrations.
+
+Manufacturer links appear next to the instructions. The Zodiac 2020 and 2025
+manuals describe different LED patterns; the original series is identified in
+the corresponding help text.
+
+## Updating the offline copy
+
+When static files change, update the service worker cache version. The worker
+installs all public assets before becoming available. Existing users are offered
+an update button; cached application files stay consistent until it is selected.
+
+## Validation
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+Tests cover saved pump hours, frost-state separation, power-cost calculations,
+all handbook navigation and troubleshooting paths, local photo viewers,
+step-by-step readers, the public-only offline cache, and isolated two-client
+synchronization with races, offline changes, opt-out and logout. DOM tests use
+Linkedom and do not claim physical iPhone or Safari rendering coverage.
