@@ -1,8 +1,8 @@
 /* Cache only the public handbook. Household records and sign-in stay network-only. */
-const CACHE='zuhause-static-20261213-12';
+const CACHE='zuhause-static-20261214-13';
 const STATIC_FILES=[
   './','household-app.js','household-sync.js','household-assistant.js',
-  'manuals.js','app-experience.js','household-dashboard.js','refinements.css','manifest.webmanifest',
+  'manuals.js','app-experience.js','household-dashboard.js','anonymous-opens.js','refinements.css','manifest.webmanifest',
   'app-icon.svg','apple-touch-icon.png','app-icon-192.png','app-icon-512.png',
   'assets/products/buderus-rc35-user.jpg','assets/products/desjoyaux-pfi181.jpg',
   'assets/products/desjoyaux-p18.jpg','assets/products/zodiac-z550iq.webp',
