@@ -77,3 +77,7 @@ Apple Home is the primary household smart-home interface; manufacturer apps are 
 ## Navigation
 
 A persistent compact grid of eight tiles (Today plus the seven household areas) sits above one changing content panel. No separate back navigation. Smart Home uses a compact internal selector for Apple Home, lighting, cameras and HomePod/Siri; deep links, search and assistant routes retain the correct selected group. The seasonal pool and utility selectors are retained.
+
+## Anonymous online opening counts
+
+A clearly disclosed, optional aggregate counter counts once per newly loaded visible online document on the production origin. No account data, identifiers, cookies, referrer, IP address or per-visit timestamps are stored in the statistics table. The user can disable it locally for future openings. The request has no body or credentials; only the separate Supabase edge endpoint can call the service-role-only increment function. No public read endpoint exists. The database table is household_stats.daily_opens (day, opens); operator-only daily aggregate access, Europe/Berlin day, capped at 1000 per day, older than 90 calendar days pruned on increment. Hosting/gateway technical logs are separate and may contain network metadata. Counts are approximate: reloads count, cached offline opens and resumed documents without reload do not; failed requests are not retried. Origin checks are not bot authentication. No retrospective counting or per-person attribution. The service worker never caches the count request.
