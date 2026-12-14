@@ -21,6 +21,8 @@ async function get(url,mode='cors',method='GET'){let promise;events.fetch({reque
   const script=await get(origin+'household-sync.js');assert((await script.text()).includes('household_access'));
   assert.equal(await get('https://iugdjbczrxwdahpcynnb.supabase.co/rest/v1/household_records'),null);
   assert.equal(await get('https://iugdjbczrxwdahpcynnb.supabase.co/auth/v1/token','cors','POST'),null);
+  assert.equal(await get('https://iugdjbczrxwdahpcynnb.supabase.co/functions/v1/household-anonymous-open','cors','POST'),null);
+  assert((await (await get(origin+'anonymous-opens.js')).text()).includes('credentials:\'omit\''));
   assert.equal(await get(origin+'unknown-private-data.json'),null);assert.equal(fetches,0);
   events.message({data:{type:'ACTIVATE_UPDATE'}});assert.equal(skipped,2);
   console.log('Offline cache: complete public assets, cached navigation/images/scripts, private API exclusion, explicit updates and scoped cleanup passed.');
