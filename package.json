@@ -5,7 +5,7 @@
   "description": "Static household handbook and optional household synchronization",
   "scripts": {
     "build": "mkdir -p public && cp index.html public/index.html",
-    "test": "node tests/pump.test.cjs && node tests/handbook.test.cjs && node tests/service-worker.test.cjs && node tests/sync.test.mjs"
+    "test": "node tests/pump.test.cjs && node tests/handbook.test.cjs && node tests/service-worker.test.cjs && node tests/sync.test.mjs && node tests/anonymous-opens.test.cjs"
   },
   "devDependencies": {
     "linkedom": "0.18.15"
